@@ -31,8 +31,17 @@ const HIGHLIGHT = "#3d322b"; // highlighted item in a popup, hovered diff pill
 // Extra space above the top bar (sidebar, workspace header, right panel tabs).
 // The macOS window buttons move down by the same amount.
 const TOP_GAP = 6;
-// Fade under a trailing hover button (tab x, sidebar "..."): clear for the first px, solid from the second.
+// Fade under a trailing hover button (tab x, sidebar "..." / archive): clear for the first px, solid from the second.
 const TRAILING_FADE = [22, 38];
+// Sidebar archive button sits left of the "..." and widens the faded area by this much (Paseo's ARCHIVE_BUTTON_FOOTPRINT).
+const ARCHIVE_FOOTPRINT = 26;
+const ARCHIVE_BUTTON = `[data-testid^="sidebar-workspace-archive-button-"]`;
+const SIDEBAR_SCRIM = `[data-testid="sidebar-workspace-trailing-scrim"]`;
+const SIDEBAR_TITLE_ROW = `div:has(> [data-testid^="sidebar-workspace-title-"])`;
+// Mask that fades content out under trailing hover buttons, measured back from edge
+// (the element's own right edge by default). Replaces Paseo's opaque-backdrop scrims.
+const fadeUnder = (extra = 0, edge = "100%") =>
+  `mask-image: linear-gradient(to right, #000 calc(${edge} - ${TRAILING_FADE[1] + extra}px), transparent calc(${edge} - ${TRAILING_FADE[0] + extra}px)) !important;`;
 // Tab close (x) buttons: "workspace-agent-close-<id>", "workspace-pull_request-close", ...
 const TAB_CLOSE = `button:is([data-testid^="workspace-"][data-testid*="-close-"], [data-testid^="workspace-"][data-testid$="-close"])`;
 const SWITCH_KNOB = "#ffffff"; // switch knob when on (Paseo's off knob is white too)
@@ -255,14 +264,20 @@ ${S} ${TAB_CLOSE} {
   border-radius: 6px !important;
 }
 ${S} ${TAB_CLOSE}:hover { background-color: ${colors.control} !important; }
-${S} div:has(> div > ${TAB_CLOSE}):hover > button [dir="auto"] {
-  mask-image: linear-gradient(to left, transparent 0 ${TRAILING_FADE[0]}px, #000 ${TRAILING_FADE[1]}px);
+${S} div:has(> div > ${TAB_CLOSE}):hover > button [dir="auto"] { ${fadeUnder()} }
+/* Sidebar workspace row: while the hover "..." (and archive button) shows,
+   Paseo mounts its scrim; fade out whatever sits under the buttons instead.
+   The diff stat (+N -N) ends at the row's right edge, so it fades from its own end. */
+${S} div:has(> ${SIDEBAR_SCRIM}) > div:first-child { ${fadeUnder()} }
+${S} div:has(> ${SIDEBAR_SCRIM}):has(${ARCHIVE_BUTTON}) > div:first-child {
+  ${fadeUnder(ARCHIVE_FOOTPRINT)}
 }
-/* Sidebar workspace row: the hover "..." sits over the diff stat (+N -N).
-   Paseo hides it behind a gradient scrim (dropped above), so fade the stat out
-   under the button instead. The scrim element only exists while the button shows. */
-${S} div:has(> [data-testid="sidebar-workspace-trailing-scrim"]) > div:first-child {
-  mask-image: linear-gradient(to left, transparent 0 ${TRAILING_FADE[0]}px, #000 ${TRAILING_FADE[1]}px);
+/* The title ends wherever the stat starts, so it fades relative to the title
+   row's right edge instead (100cqw of the row container). */
+${S} ${SIDEBAR_TITLE_ROW} { container-type: inline-size; }
+${S} ${SIDEBAR_TITLE_ROW}:has(${SIDEBAR_SCRIM}) > [data-testid^="sidebar-workspace-title-"] { ${fadeUnder(0, "100cqw")} }
+${S} ${SIDEBAR_TITLE_ROW}:has(${SIDEBAR_SCRIM}):has(${ARCHIVE_BUTTON}) > [data-testid^="sidebar-workspace-title-"] {
+  ${fadeUnder(ARCHIVE_FOOTPRINT, "100cqw")}
 }
 /* Hide vertical scrollbars (scrolling still works; horizontal bars stay).
    Paseo's "* { scrollbar-width: thin }" would override ::-webkit-scrollbar, so reset it. */
