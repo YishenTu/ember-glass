@@ -44,6 +44,13 @@ const fadeUnder = (extra = 0, edge = "100%") =>
   `mask-image: linear-gradient(to right, #000 calc(${edge} - ${TRAILING_FADE[1] + extra}px), transparent calc(${edge} - ${TRAILING_FADE[0] + extra}px)) !important;`;
 // Tab close (x) buttons: "workspace-agent-close-<id>", "workspace-pull_request-close", ...
 const TAB_CLOSE = `button:is([data-testid^="workspace-"][data-testid*="-close-"], [data-testid^="workspace-"][data-testid$="-close"])`;
+// Pills above the message input: diff stat, "back to parent" (in a subagent's chat), import agent,
+// and Paseo's ComposerTrackPills (subagents, background tasks, task list).
+const COMPOSER_PILLS = [
+  "composer-diff-stat-pill", "composer-parent-agent-pill", "composer-import-agent-pill",
+  "subagents-track-header", "background-work", "agent-task-list-header",
+]
+  .map((id) => `[data-testid="${id}"]`).join(", ");
 const SWITCH_KNOB = "#ffffff"; // switch knob when on (Paseo's off knob is white too)
 const ON_ACCENT = "#1a1614"; // icons/text on copper buttons (Paseo derives it from the clear background)
 // Stop button while an agent runs: hollow ring + square, same color as the composer controls (model, effort, mode).
@@ -168,14 +175,13 @@ ${S} [data-testid="user-message"] > div > div:not([data-testid]):first-child { b
    and tagged by frostPopups() below. Ones that render inside the app tree are
    listed by hand: the workspace hover card, the context window hover panel,
    the / and @ menu above the message input (its card is two levels down), and
-   the diff stat and subagents pills above the input. */
+   the pills above the input (they sit over scrolling chat text). */
 ${S} :is(
   [${FROSTED}],
   [data-testid="workspace-hover-card"],
   [data-testid="context-window-details"],
   [data-testid="composer-autocomplete-popover"] > div > div,
-  [data-testid="composer-diff-stat-pill"],
-  [data-testid="subagents-track-header"]
+  ${COMPOSER_PILLS}
 ) {
   background-color: ${POPUP_BG} !important;
   backdrop-filter: ${POPUP_FILTER} !important;
@@ -205,7 +211,7 @@ ${S} [${ROW}] {
   clip-path: inset(0 ${ROW_INSET}px round ${ROW_RADIUS}px);
   --colors-surface1: ${HIGHLIGHT};
 }
-${S} :is([data-testid="composer-diff-stat-pill"], [data-testid="subagents-track-header"]):hover { background-color: ${HIGHLIGHT} !important; }
+${S} :is(${COMPOSER_PILLS}):hover { background-color: ${HIGHLIGHT} !important; }
 /* Modals dim the whole window with a 50% black layer. The
    frost mask reads it as content and turns the popup solid as it fades in, so
    frostPopups() tags it and it's cleared. */
