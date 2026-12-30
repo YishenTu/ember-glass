@@ -258,6 +258,9 @@ ${S} [role="switch"][aria-checked="false"] > div > div { background-color: ${EDG
 ${S} [role="switch"][aria-checked="true"] > div > div > div { background-color: ${SWITCH_KNOB} !important; }
 /* Context window meter in the composer: its ring track (first circle) uses the hidden border color. */
 ${S} [data-testid="context-window-meter"] svg circle:first-of-type { stroke: ${EDGE} !important; }
+/* The meter is round, but keyboard focus lands on its hover card wrapper, which has
+   no radius, so the focus ring was square. */
+${S} [role="button"]:has(> [data-testid="context-window-meter"]) { border-radius: 9999px; }
 /* Slightly heavier text: macOS default smoothing (Paseo forces the thinner
    "antialiased") plus a hairline stroke. Keeps the normal/medium/bold hierarchy. */
 ${S}, ${S} * {
