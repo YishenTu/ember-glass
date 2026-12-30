@@ -55,6 +55,11 @@ const SWITCH_KNOB = "#ffffff"; // switch knob when on (Paseo's off knob is white
 const ON_ACCENT = "#1a1614"; // icons/text on copper buttons (Paseo derives it from the clear background)
 // Stop button while an agent runs: hollow ring + square, same color as the composer controls (model, effort, mode).
 const STOP_COLOR = colors.mutedForeground;
+// The button itself is a square slot; Paseo draws the round disc as its child, so style that.
+// The icon check covers other UI languages; "Stop dictation" has the same icon but stays red.
+const STOP_ICON = `svg.lucide-square[fill="white"]`;
+const STOP_DISC = `[role="button"]:is([aria-label="Stop agent"], [aria-label="Canceling agent"], :not([aria-label="Stop dictation"]):has(> div > ${STOP_ICON})) > div`;
+const CREATE_DISC = `[data-testid="workspace-create-submit"] > div`;
 const SELECTED_ROW = `${colors.foreground}14`; // selected sidebar row (8% text color)
 
 // One tint for the whole window (Ghostty uses 0.7 opacity). The popup frost
@@ -150,14 +155,14 @@ ${S} :is(button, [role="button"]) [fill="${colors.background}"] { fill: ${ON_ACC
 ${S} [role="progressbar"] circle[style*="rgba(26, 22, 20, 0)"] { stroke: ${ON_ACCENT} !important; }
 /* Composer stop button (shown while an agent runs): hollow ring with a hollow
    square inside, instead of Paseo's filled bright-red circle with a white square. */
-${S} [role="button"]:is([aria-label="Stop agent"], [aria-label="Canceling agent"], :has(> svg.lucide-square[fill="white"])) {
+${S} ${STOP_DISC} {
   background-color: transparent !important;
   box-shadow: inset 0 0 0 1.5px ${STOP_COLOR};
   transform: scale(0.8); /* 20% smaller, layout unchanged */
 }
-${S} [role="button"] > svg.lucide-square[fill="white"], ${S} [role="button"] > svg.lucide-square[fill="white"] * { stroke: ${STOP_COLOR} !important; fill: none !important; }
+${S} ${STOP_DISC} > ${STOP_ICON}, ${S} ${STOP_DISC} > ${STOP_ICON} * { stroke: ${STOP_COLOR} !important; fill: none !important; }
 /* New workspace "create" button (return arrow): same hollow look as the stop button. */
-${S} [data-testid="workspace-create-submit"] {
+${S} ${CREATE_DISC} {
   background-color: transparent !important;
   box-shadow: inset 0 0 0 1.5px ${STOP_COLOR};
   transform: scale(0.8);
