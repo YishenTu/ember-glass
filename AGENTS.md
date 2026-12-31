@@ -26,6 +26,7 @@ Patch changes (`apply`/`restore`) need a Paseo restart (Cmd+Q, reopen). Ask the 
 ## How the theme works
 
 - **Theme colors** map onto Paseo's surfaces: `background`→surface0/sidebar, `raised`→surface1/workspace, `control`→surface2/inputs/selected rows, `border`→surface3/borders, `ring`→surface4/focus ring/extra-muted text. `#RRGGBBAA` is allowed.
+- **Native apps** (iOS/Android) run the same bundle without a DOM: they get `nativeColors` (opaque) and none of the CSS. Module-level code must not assume `document` exists.
 - **Single glass layer.** Paseo nests ~10 panels that each paint `background`; any alpha there stacks into a solid color. So `background` is fully clear and one tint (`GLASS_TINT`) is painted on `<html>`. Don't add alpha to nested surfaces.
 - **CSS variables.** Unistyles emits theme variables on `:root.pluginDark` (`--colors-surface-workspace`, `--colors-border`, `--colors-surface2`, …). Override them by re-scoping the variable on a more specific selector rather than overriding `background-color` everywhere.
 - **Scope.** Every rule starts with `${S}` (`html.pluginDark.ember-glass`), so styles only apply while this theme is selected. Keep that for new rules.
