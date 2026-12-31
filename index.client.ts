@@ -24,6 +24,15 @@ const colors = {
   accent: "#c4956a",
 };
 
+// iOS/Android: no CSS and no window to see through, so clear surfaces would show
+// whatever native view is behind them. Same palette, opaque.
+const nativeColors = {
+  ...colors,
+  background: "#1a1614", // also text/icons on copper buttons
+  raised: "#211c19",
+  border: "#3a2e25", // visible here: there's no CSS to outline just buttons and inputs
+};
+
 // Extra shades used by the CSS below.
 const EDGE = "#4a3a2acc"; // button/input borders
 const USER_BUBBLE = "#000000"; // user prompt bubble
@@ -505,10 +514,10 @@ export default function contribute(client: PluginClientContext) {
     id: "ember-glass",
     name: "Ember Glass",
     appearance: "dark",
-    colors,
+    colors: doc ? colors : nativeColors,
   });
 
-  if (!doc) return () => {};
+  if (!doc) return () => {}; // native app: the palette is all it can use
   const frost = doc.createElement("div");
   frost.id = FROST_ID;
   frost.innerHTML = FROST_SVG;
